@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Waste | Garbage Tracking System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Smart Waste home">
+      <div class="brand-icon">♻</div>
+      <div>
+        <h1>smart<span>waste</span></h1>
+        <p>Cleaner places. Smarter communities.</p>
+      </div>
+    </a>
+
+    <div class="header-right">
+      <span class="live-indicator"><i></i> LIVE TRACKING DEMO</span>
+      <span class="role-button" id="roleButton">👤 <span id="currentRole">Loading...</span></span>
+      <button class="logout-button" id="logoutButton" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="welcome-row">
+      <div>
+        <div class="eyebrow">WASTE MANAGEMENT PLATFORM</div>
+        <h2>A cleaner world starts <span>here.</span></h2>
+        <p>Report waste, track cleanups, and make every location count.</p>
+      </div>
+      <button class="primary-button" id="reportButton">＋ Report garbage</button>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-top"><span>Pending cleanup</span><span class="stat-icon red-icon">!</span></div>
+        <div class="stat-number" id="pendingCount">0</div>
+        <div class="stat-caption"><span class="dot red-dot"></span> Awaiting action</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top"><span>Cleaning in progress</span><span class="stat-icon orange-icon">↗</span></div>
+        <div class="stat-number" id="progressCount">0</div>
+        <div class="stat-caption"><span class="dot orange-dot"></span> Teams at work</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top"><span>Locations cleaned</span><span class="stat-icon green-icon">✓</span></div>
+        <div class="stat-number" id="cleanedCount">0</div>
+        <div class="stat-caption"><span class="dot green-dot"></span> Successfully resolved</div>
+      </article>
+      <article class="stat-card community-card">
+        <div class="stat-top"><span>Community impact</span><span class="stat-icon purple-icon">♥</span></div>
+        <div class="stat-number"><span id="totalCount">0</span><small> reports</small></div>
+        <div class="stat-caption">Every report makes a difference</div>
+      </article>
+    </section>
+
+    <section class="map-section">
+      <div class="map-heading">
+        <div>
+          <div class="section-kicker">LOCATION INTELLIGENCE</div>
+          <h3>Garbage hotspot map</h3>
+          <p>Explore reported locations and monitor cleanup activity.</p>
+        </div>
+        <div class="map-tools">
+          <button class="secondary-button" id="locateButton">◎ My location</button>
+          <button class="secondary-button" id="resetMapButton">Reset view ↺</button>
+        </div>
+      </div>
+
+      <div class="map-filters">
+        <label class="search-box">
+          <span>⌕</span>
+          <input type="search" id="searchInput" placeholder="Search location or category..." />
+        </label>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="All">All categories</option>
+          <option value="Roadside">Roadside</option>
+          <option value="Lake">Lake</option>
+          <option value="Park">Park</option>
+          <option value="Beach">Beach</option>
+          <option value="Residential">Residential</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="All">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In progress</option>
+          <option value="Cleaned">Cleaned</option>
+        </select>
+      </div>
+
+      <div class="map-wrapper">
+        <div id="map" aria-label="Interactive garbage reporting map"></div>
+        <div class="map-legend">
+          <div><i class="legend-dot red-dot"></i> Pending</div>
+          <div><i class="legend-dot orange-dot"></i> In progress</div>
+          <div><i class="legend-dot green-dot"></i> Cleaned</div>
+        </div>
+        <div class="map-hint">↗ Select any marker to explore a report</div>
+      </div>
+
+      <div class="map-footer">
+        <span id="visibleReports">Showing reports</span>
+        <span>Map powered by OpenStreetMap</span>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">RECENT ACTIVITY</div>
+            <h3>Latest reports</h3>
+          </div>
+          <span class="small-tag">Live demo data</span>
+        </div>
+        <div id="recentReports" class="recent-list"></div>
+      </article>
+
+      <article class="panel pickup-panel">
+        <div class="pickup-icon">🚛</div>
+        <div class="section-kicker">HOUSEHOLD WASTE SERVICE</div>
+        <h3>Can't wait for the garbage truck?</h3>
+        <p>Choose a convenient pickup time for your household waste. Your local collector can review and accept the request.</p>
+        <button class="primary-button full-button" id="pickupButton">Schedule a pickup →</button>
+        <div class="pickup-note">Convenient collection, on your schedule.</div>
+      </article>
+    </section>
+
+    <footer>
+      <div class="footer-brand">♻ Smart Waste</div>
+      <span>Building cleaner communities, one report at a time.</span>
+      <span>Frontend demonstration</span>
+    </footer>
+  </main>
+
+  <!-- Report garbage modal -->
+  <div class="modal-backdrop" id="reportModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker">COMMUNITY REPORTING</div>
+          <h3 id="reportModalTitle">Report a garbage location</h3>
+          <p>Help cleaning teams find and resolve waste hotspots.</p>
+        </div>
+        <button class="close-button" data-close aria-label="Close">×</button>
+      </div>
+
+      <form id="reportForm">
+        <label class="field-label" for="reportTitle">Report title</label>
+        <input class="form-control" id="reportTitle" placeholder="e.g. Garbage dumped near the lake" required />
+
+        <label class="field-label" for="reportCategory">Location category</label>
+        <select class="form-control" id="reportCategory" required>
+          <option value="">Choose a category</option>
+          <option>Roadside</option><option>Lake</option><option>Park</option>
+          <option>Beach</option><option>Residential</option><option>Other</option>
+        </select>
+
+        <label class="field-label" for="reportLocation">Location name or address</label>
+        <input class="form-control" id="reportLocation" placeholder="e.g. Lalbagh, Bengaluru" required />
+        <div class="inline-fields">
+          <button type="button" class="secondary-button" id="pickLocationButton">◎ Select on map</button>
+          <button type="button" class="secondary-button" id="gpsButton">Use GPS</button>
+        </div>
+        <p class="field-help" id="locationHelp">You can select a point on the map or enter a location name.</p>
+
+        <label class="field-label" for="reportPhoto">Upload garbage photo</label>
+        <input class="form-control file-control" type="file" id="reportPhoto" accept="image/*" />
+        <img id="photoPreview" class="photo-preview" alt="Selected garbage photo preview" hidden />
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close>Cancel</button>
+          <button class="primary-button" type="submit">Submit report →</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Household pickup modal -->
+  <div class="modal-backdrop" id="pickupModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="pickupModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker">HOUSEHOLD COLLECTION</div>
+          <h3 id="pickupModalTitle">Schedule a waste pickup</h3>
+          <p>Choose a time that works for your household.</p>
+        </div>
+        <button class="close-button" data-close aria-label="Close">×</button>
+      </div>
+
+      <form id="pickupForm">
+        <label class="field-label" for="residentName">Your name</label>
+        <input class="form-control" id="residentName" placeholder="Enter your name" required />
+
+        <label class="field-label" for="pickupAddress">Pickup address</label>
+        <input class="form-control" id="pickupAddress" placeholder="House number, street and area" required />
+
+        <label class="field-label" for="pickupDate">Preferred date</label>
+        <input class="form-control" type="date" id="pickupDate" required />
+
+        <label class="field-label" for="pickupTime">Preferred time</label>
+        <select class="form-control" id="pickupTime" required>
+          <option value="">Choose a time slot</option>
+          <option>8:00 AM – 10:00 AM</option>
+          <option>10:00 AM – 12:00 PM</option>
+          <option>12:00 PM – 2:00 PM</option>
+          <option>2:00 PM – 4:00 PM</option>
+          <option>4:00 PM – 6:00 PM</option>
+        </select>
+
+        <label class="field-label" for="wasteType">Waste type</label>
+        <select class="form-control" id="wasteType" required>
+          <option>Household waste</option>
+          <option>Dry waste / recyclables</option>
+          <option>Garden waste</option>
+        </select>
+
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close>Cancel</button>
+          <button type="submit" class="primary-button">Request pickup →</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Report detail modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker">REPORT DETAILS</div>
+          <h3 id="detailTitle">Garbage report</h3>
+          <p id="detailSubtitle"></p>
+        </div>
+        <button class="close-button" data-close aria-label="Close">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <!-- Collector dashboard modal -->
+  <div class="modal-backdrop" id="collectorModal">
+    <section class="modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="collectorTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker">COLLECTOR WORKSPACE</div>
+          <h3 id="collectorTitle">Household pickup requests</h3>
+          <p>Review, accept and complete resident collection requests.</p>
+        </div>
+        <button class="close-button" data-close aria-label="Close">×</button>
+      </div>
+      <div id="collectorContent"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

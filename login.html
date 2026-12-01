@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | Smart Waste</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="auth-brand-panel">
+      <div class="brand-mark">♻</div>
+      <p class="eyebrow">SMART WASTE MANAGEMENT</p>
+      <h1>Cleaner places.<br><span>Smarter communities.</span></h1>
+      <p class="brand-copy">Report waste, follow cleanup progress and make your neighbourhood a better place to live.</p>
+      <div class="brand-foot">♻ &nbsp; Building cleaner communities, one report at a time.</div>
+    </section>
+
+    <section class="auth-form-panel">
+      <div class="auth-card">
+        <div class="mobile-mark">♻ <b>smart<span>waste</span></b></div>
+        <div class="eyebrow" id="formEyebrow">WELCOME BACK</div>
+        <h2 id="formTitle">Sign in to your account</h2>
+        <p class="subtext" id="formSubtitle">Continue to your Smart Waste dashboard.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field" id="nameField" hidden>
+            <label for="name">Full name</label>
+            <input id="name" type="text" autocomplete="name" placeholder="Enter your full name">
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" required>
+          </div>
+          <p class="message" id="message" role="alert" aria-live="polite"></p>
+          <button class="submit-button" id="submitButton" type="submit">Sign in <span>→</span></button>
+        </form>
+
+        <p class="switch-copy"><span id="switchText">New to Smart Waste?</span> <button id="switchMode" type="button">Create an account</button></p>
+        <p class="role-note">Resident accounts can be created here. Authority and Collector accounts are created by the project administrator.</p>
+      </div>
+    </section>
+  </main>
+  <script src="login.js"></script>
+</body>
+</html>
